@@ -1,0 +1,19 @@
+<?php
+
+use Symfony\Component\Dotenv\Dotenv;
+
+require dirname(__DIR__).'/vendor/autoload.php';
+
+// Force the test environment before env files are loaded. Depending on the
+// PHPUnit version, the <server name="APP_ENV" value="test"> entry from
+// phpunit.dist.xml may be applied after this bootstrap runs; setting it here
+// guarantees bootEnv() resolves to the test env (and thus .env.test).
+$_SERVER['APP_ENV'] = $_ENV['APP_ENV'] = $_SERVER['APP_ENV'] ?? 'test';
+
+if (method_exists(Dotenv::class, 'bootEnv')) {
+    (new Dotenv())->bootEnv(dirname(__DIR__).'/.env');
+}
+
+if ($_SERVER['APP_DEBUG']) {
+    umask(0000);
+}
