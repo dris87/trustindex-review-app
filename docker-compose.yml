@@ -1,0 +1,39 @@
+# Trustindex review app — one-command local stack.
+#
+#   docker compose up --build      
+#
+# The application (PHP + the SQLite database) runs in a single container.
+# No separate database service is needed — SQLite is a file under var/.
+# The site is served on http://localhost:8080.
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: trustindex-app
+    container_name: trustindex_app
+    ports:
+      # host:container. Port 8080 avoids clashing with a local Apache/MAMP on 80.
+      - "8080:8000"
+    environment:
+      APP_ENV: ${APP_ENV:-dev}
+      # Public base URL used when Symfony generates absolute URLs from the CLI.
+      DEFAULT_URI: http://localhost:8080
+    volumes:
+      # Live-mount the source so code/template edits are picked up without a rebuild.
+      # vendor/ is shared with the host too (installed via `make install` / the
+      # image), which keeps IDE autocompletion and host tooling working.
+      - .:/app
+      # Keep var/ (SQLite DB, cache, logs) on a named volume so it persists and is
+      # not shadowed by the host's throwaway var/.
+      - app_var:/app/var
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "php", "-r", "exit(@file_get_contents('http://127.0.0.1:8000/') === false ? 1 : 0);"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+
+volumes:
+  app_var:

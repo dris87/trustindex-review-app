@@ -1,0 +1,18 @@
+# Keep the build context small and reproducible.
+# vendor/ is installed inside the image; var/ is a runtime volume.
+/.git/
+/.github/
+/vendor/
+/var/
+/node_modules/
+
+# Local-only env overrides.
+/.env.local
+/.env.*.local
+
+# Caches
+/.php-cs-fixer.cache
+/.phpunit.cache/
+/.phpunit.result.cache
+
+.DS_Store
