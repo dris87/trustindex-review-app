@@ -42,6 +42,9 @@ else
     echo "[entrypoint] Database already has ${REVIEW_COUNT} reviews — skipping fixtures."
 fi
 
+# Compile the SASS stylesheet so the pages have their CSS on first request.
+php bin/console sass:build || true
+
 # Warm the cache for the active environment so the first request is fast.
 php bin/console cache:clear --no-interaction || true
 
