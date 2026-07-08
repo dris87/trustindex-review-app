@@ -1,0 +1,45 @@
+{# Live component: the review form that validates over AJAX as the user types. #}
+{% import '_macros.html.twig' as ui %}
+<div {{ attributes }}>
+    {{ form_start(form) }}
+        <div class="mb-3">
+            {{ form_label(form.companyName, null, {label_attr: {class: 'form-label fw-semibold'}}) }}
+            {{ form_widget(form.companyName, {attr: {class: 'form-control' ~ (not form.companyName.vars.valid ? ' is-invalid')}}) }}
+            {% if not form.companyName.vars.valid %}
+                <div class="invalid-feedback d-block">{{ form_errors(form.companyName) }}</div>
+            {% endif %}
+        </div>
+
+        <div class="mb-3">
+            {{ form_label(form.rating, null, {label_attr: {class: 'form-label fw-semibold d-block'}}) }}
+            {{ ui.rating_field(form.rating) }}
+            {% if not form.rating.vars.valid %}
+                <div class="invalid-feedback d-block">{{ form_errors(form.rating) }}</div>
+            {% endif %}
+        </div>
+
+        <div class="mb-3">
+            {{ form_label(form.reviewText, null, {label_attr: {class: 'form-label fw-semibold'}}) }}
+            {{ form_widget(form.reviewText, {attr: {class: 'form-control' ~ (not form.reviewText.vars.valid ? ' is-invalid')}}) }}
+            {% if not form.reviewText.vars.valid %}
+                <div class="invalid-feedback d-block">{{ form_errors(form.reviewText) }}</div>
+            {% endif %}
+        </div>
+
+        <div class="mb-3">
+            {{ form_label(form.authorEmail, null, {label_attr: {class: 'form-label fw-semibold'}}) }}
+            {{ form_widget(form.authorEmail, {attr: {class: 'form-control' ~ (not form.authorEmail.vars.valid ? ' is-invalid')}}) }}
+            {% if not form.authorEmail.vars.valid %}
+                <div class="invalid-feedback d-block">{{ form_errors(form.authorEmail) }}</div>
+            {% endif %}
+        </div>
+
+        <div class="d-flex justify-content-end gap-2">
+            <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Mégse</button>
+            <button type="submit" class="btn btn-brand fw-semibold" data-action="live#action:prevent" data-live-action-param="save">
+                <span data-loading="hide">Vélemény beküldése</span>
+                <span data-loading="show" class="d-none">Küldés...</span>
+            </button>
+        </div>
+    {{ form_end(form) }}
+</div>
