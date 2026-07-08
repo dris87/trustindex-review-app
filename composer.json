@@ -1,6 +1,14 @@
 {
+    "name": "lamosandras/trustindex-review-app",
+    "description": "Cégértékelő minialkalmazás – Trustindex medior PHP tesztfeladat",
     "type": "project",
     "license": "proprietary",
+    "authors": [
+        {
+            "name": "Lamos András",
+            "email": "lamos.andras@gmail.com"
+        }
+    ],
     "minimum-stability": "stable",
     "prefer-stable": true,
     "require": {

@@ -56,10 +56,59 @@ a {
     color: $ti-green !important;
 }
 
-// --- Navbar logo -------------------------------------------------------------
+// --- Navbar -----------------------------------------------------------------
 .navbar-brand img {
     height: 26px;
     width: auto;
+}
+
+// Menu links with an icon; subtle hover and a clear active state.
+.nav-link-icon {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.5rem 0.75rem;
+    color: rgba(255, 255, 255, 0.75);
+    transition: background-color 0.15s ease, color 0.15s ease;
+
+    svg {
+        opacity: 0.85;
+        flex-shrink: 0;
+    }
+
+    &:hover,
+    &:focus {
+        color: #fff;
+        background-color: rgba(255, 255, 255, 0.08);
+    }
+
+    &.active {
+        color: #fff;
+        background-color: rgba(255, 255, 255, 0.12);
+
+        svg {
+            color: $ti-star;
+            opacity: 1;
+        }
+    }
+}
+
+// Hamburger: no default focus ring box, smooth icon.
+.navbar-toggler:focus {
+    box-shadow: none;
+}
+
+// On mobile the collapsed menu gets breathing room and a divider.
+@media (max-width: 767.98px) {
+    #nav {
+        padding-top: 0.5rem;
+        margin-top: 0.5rem;
+        border-top: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    #nav .btn-brand {
+        width: 100%;
+    }
 }
 
 // --- Ratings (gold stars — the universal convention) -------------------------

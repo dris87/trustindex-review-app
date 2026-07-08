@@ -1,4 +1,8 @@
 symfonycasts_sass:
+    # Always use the bundle's own downloaded dart-sass binary. Without this, the
+    # bundle may pick up an unrelated `sass` on the host PATH (e.g. an old
+    # Ruby Sass) that doesn't understand dart-sass flags like --source-map.
+    search_for_binary: false
     sass_options:
         # Minify the compiled CSS. AssetMapper additionally versions the output
         # (content hash in the filename) for cache-busting.

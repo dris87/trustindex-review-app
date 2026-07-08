@@ -12,7 +12,7 @@ help: ## Show this help
 		| awk 'BEGIN {FS = ":.*?## "}; {printf "  \033[36m%-14s\033[0m %s\n", $$1, $$2}'
 
 .PHONY: up
-up: ## Build and start the app, in the background (http://localhost:8080)
+up: ## Build and start the app in the background (http://localhost:8080)
 	$(DC) up --build -d
 
 .PHONY: start
