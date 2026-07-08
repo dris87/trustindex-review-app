@@ -1,0 +1,53 @@
+{#
+    Shared Twig macros. Kept in one place so the star rendering (used on several
+    pages) has a single source of truth (DRY).
+#}
+
+{# Render a 1–5 rating as filled/empty stars with an accessible label. #}
+{% macro stars(rating) %}
+    {% set rating = rating|round(0, 'common') %}
+    <span class="rating-stars text-star" role="img" aria-label="{{ rating }} / 5 csillag">
+        {%- for i in 1..5 -%}
+            {%- if i <= rating %}★{% else %}<span class="text-secondary opacity-25">★</span>{% endif -%}
+        {%- endfor -%}
+    </span>
+{% endmacro %}
+
+{# Render an average rating (float) with stars plus the numeric value. #}
+{% macro average_stars(average) %}
+    {% set full = average|round(0, 'floor') %}
+    <span class="rating-stars text-star" role="img" aria-label="{{ average|number_format(2) }} / 5 átlag">
+        {%- for i in 1..5 -%}
+            {%- if i <= full %}★{% else %}<span class="text-secondary opacity-25">★</span>{% endif -%}
+        {%- endfor -%}
+    </span>
+    <span class="text-muted small ms-1">{{ average|number_format(2) }}</span>
+{% endmacro %}
+
+{#
+    Interactive star-rating picker for a form's rating field.
+    The real radio inputs 1–5 are kept (accessible + JS-less fallback); the
+    star_rating Stimulus controller hides them and renders clickable stars.
+#}
+{% macro rating_field(form_rating) %}
+    <div class="star-picker" data-controller="star-rating" data-action="mouseleave->star-rating#reset">
+        {# Accessible / no-JS fallback: the actual radio buttons. #}
+        <div class="star-picker-inputs visually-hidden">
+            {% for child in form_rating %}
+                {{ form_widget(child, {attr: {'data-star-rating-target': 'input'}}) }}
+                {{ form_label(child) }}
+            {% endfor %}
+        </div>
+        {# Enhanced UI: five stars, filled on hover, locked on click. #}
+        <div class="star-picker-stars" aria-hidden="true">
+            {% for value in 1..5 %}
+                <span class="star-picker-star"
+                      data-star-rating-target="star"
+                      data-value="{{ value }}"
+                      data-action="mouseenter->star-rating#hover click->star-rating#select"
+                      role="button"
+                      title="{{ value }} csillag">☆</span>
+            {% endfor %}
+        </div>
+    </div>
+{% endmacro %}

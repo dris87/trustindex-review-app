@@ -1,0 +1,52 @@
+{% extends 'base.html.twig' %}
+{% import '_macros.html.twig' as ui %}
+
+{% block title %}Cégek statisztika – Trustindex{% endblock %}
+
+{% block body %}
+    <div class="mb-4">
+        <h1 class="h3 mb-1">Cégek összesített statisztikája</h1>
+        <p class="text-muted mb-0">
+            Cégenkénti bontás a vélemények száma és az átlagos értékelés szerint,
+            átlag szerint csökkenő sorrendben.
+        </p>
+    </div>
+
+    {% if companies is empty %}
+        <div class="alert alert-info">Még nincs egyetlen cégről sem vélemény.</div>
+    {% else %}
+        <div class="table-responsive">
+            <table class="table table-hover align-middle bg-white shadow-sm rounded overflow-hidden">
+                <thead class="table-dark">
+                    <tr>
+                        <th scope="col" style="width: 3rem;">#</th>
+                        <th scope="col">Cég</th>
+                        <th scope="col" class="text-center">Vélemények</th>
+                        <th scope="col">Átlagos értékelés</th>
+                        <th scope="col" class="text-end"></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for company in companies %}
+                        <tr>
+                            <td class="text-muted">{{ loop.index }}</td>
+                            <td class="fw-semibold">{{ company.companyName }}</td>
+                            <td class="text-center">
+                                <span class="badge text-bg-secondary">{{ company.reviewCount }}</span>
+                            </td>
+                            <td>
+                                <span class="rating-stars">{{ ui.average_stars(company.averageRating) }}</span>
+                            </td>
+                            <td class="text-end">
+                                <a href="{{ path('company_reviews', {companyName: company.companyName}) }}"
+                                   class="btn btn-sm btn-outline-brand">
+                                    Vélemények
+                                </a>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% endif %}
+{% endblock %}

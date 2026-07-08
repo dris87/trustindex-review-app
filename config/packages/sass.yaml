@@ -1,0 +1,6 @@
+symfonycasts_sass:
+    sass_options:
+        # Minify the compiled CSS. AssetMapper additionally versions the output
+        # (content hash in the filename) for cache-busting.
+        # (root_sass is left at its default: assets/styles/app.scss)
+        style: compressed

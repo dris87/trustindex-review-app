@@ -1,0 +1,137 @@
+// Trustindex review app — application styles.
+//
+// Written in SASS and compiled to CSS by symfonycasts/sass-bundle. In production
+// the output is minified and versioned (cache-busting) by the AssetMapper.
+
+// --- Brand palette (from the official Trustindex logo) -----------------------
+$ti-green: #1a976a;
+$ti-green-dark: #157a56;
+$ti-star: #f5b301;
+$page-bg: #f7f8fa;
+
+:root {
+    --ti-green: #{$ti-green};
+    --ti-green-dark: #{$ti-green-dark};
+    --ti-star: #{$ti-star};
+}
+
+body {
+    background-color: $page-bg;
+}
+
+// --- Links -------------------------------------------------------------------
+a {
+    color: $ti-green;
+
+    &:hover {
+        color: $ti-green-dark;
+    }
+}
+
+// --- Brand buttons (replace Bootstrap's blue/yellow) -------------------------
+.btn-brand {
+    --bs-btn-bg: #{$ti-green};
+    --bs-btn-border-color: #{$ti-green};
+    --bs-btn-hover-bg: #{$ti-green-dark};
+    --bs-btn-hover-border-color: #{$ti-green-dark};
+    --bs-btn-active-bg: #{$ti-green-dark};
+    --bs-btn-active-border-color: #{$ti-green-dark};
+    --bs-btn-color: #fff;
+    --bs-btn-hover-color: #fff;
+    --bs-btn-active-color: #fff;
+}
+
+.btn-outline-brand {
+    --bs-btn-color: #{$ti-green};
+    --bs-btn-border-color: #{$ti-green};
+    --bs-btn-hover-bg: #{$ti-green};
+    --bs-btn-hover-border-color: #{$ti-green};
+    --bs-btn-hover-color: #fff;
+    --bs-btn-active-bg: #{$ti-green};
+    --bs-btn-active-border-color: #{$ti-green};
+    --bs-btn-active-color: #fff;
+}
+
+.text-brand {
+    color: $ti-green !important;
+}
+
+// --- Navbar logo -------------------------------------------------------------
+.navbar-brand img {
+    height: 26px;
+    width: auto;
+}
+
+// --- Ratings (gold stars — the universal convention) -------------------------
+.rating-stars {
+    font-size: 1.1rem;
+    letter-spacing: 0.05em;
+}
+
+.text-star {
+    color: $ti-star !important;
+}
+
+// --- Review cards ------------------------------------------------------------
+.review-text-truncated {
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+.card-hover {
+    transition: box-shadow 0.15s ease, transform 0.15s ease;
+
+    &:hover {
+        box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.08);
+        transform: translateY(-2px);
+    }
+}
+
+// --- Rating distribution bars (company subpage) ------------------------------
+.distribution-bar {
+    height: 0.6rem;
+
+    .progress-bar {
+        background-color: $ti-star;
+    }
+}
+
+// --- Interactive star-rating picker (review form) ----------------------------
+.star-picker {
+    display: inline-flex;
+}
+
+.star-picker-stars {
+    display: inline-flex;
+    gap: 0.15rem;
+    font-size: 2rem;
+    line-height: 1;
+    cursor: pointer;
+}
+
+.star-picker-star {
+    color: #d0d5dd; // empty star
+    transition: color 0.1s ease, transform 0.1s ease;
+    user-select: none;
+
+    &.is-active {
+        color: $ti-star; // filled star (gold)
+    }
+
+    &:hover {
+        transform: scale(1.12);
+    }
+}
+
+// Bootstrap's .visually-hidden already hides the fallback radios accessibly;
+// no extra rule needed. If JS is disabled, remove the hidden class server-side
+// is not possible, so the radios stay reachable via keyboard/AT.
+
+// --- Modal backdrop ----------------------------------------------------------
+// Lighter, more translucent overlay than Bootstrap's default (0.5 at full
+// opacity) so the page behind the "new review" modal stays visible.
+.modal-backdrop.show {
+    --bs-backdrop-opacity: 0.3;
+}
