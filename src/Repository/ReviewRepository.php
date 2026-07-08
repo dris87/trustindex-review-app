@@ -13,6 +13,9 @@ use Doctrine\Persistence\ManagerRegistry;
 /**
  * Query logic for {@see Review} entities.
  *
+ * @author Lamos András <lamos.andras@gmail.com>
+ * @copyright © 2026 Lamos András
+ *
  * @extends ServiceEntityRepository<Review>
  */
 class ReviewRepository extends ServiceEntityRepository
@@ -23,7 +26,8 @@ class ReviewRepository extends ServiceEntityRepository
     }
 
     /**
-     * Reviews for the public list, newest first, with an optional company-name search.
+     * Reviews for the public list, newest first, with an optional case-insensitive
+     * company-name search.
      *
      * @return Review[]
      */
@@ -32,9 +36,15 @@ class ReviewRepository extends ServiceEntityRepository
         $qb = $this->createQueryBuilder('r')
             ->orderBy('r.createdAt', 'DESC');
 
-        if (null !== $search && '' !== trim($search)) {
-            $qb->andWhere('LOWER(r.companyName) LIKE :search')
-                ->setParameter('search', '%'.mb_strtolower(trim($search)).'%');
+        $term = null === $search ? '' : trim($search);
+        if ('' !== $term) {
+            // LIKE treats % and _ as wildcards, so escape them (and the escape
+            // character itself) to search for the literal text the user typed.
+            // The ESCAPE clause needs a string literal in DQL (not a parameter).
+            $pattern = '%'.addcslashes(mb_strtolower($term), '\\%_').'%';
+
+            $qb->andWhere("LOWER(r.companyName) LIKE :search ESCAPE '\\'")
+                ->setParameter('search', $pattern);
         }
 
         return $qb->getQuery()->getResult();

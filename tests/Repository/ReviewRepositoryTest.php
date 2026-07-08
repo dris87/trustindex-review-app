@@ -124,6 +124,24 @@ final class ReviewRepositoryTest extends KernelTestCase
         self::assertSame('Városi Kávézó', $results[0]->getCompanyName());
     }
 
+    public function testFindForListTreatsLikeWildcardsAsLiterals(): void
+    {
+        $this->persistReview('50% Kedvezmény Bolt', 5);
+        $this->persistReview('Normál Cég', 3);
+        $this->em->flush();
+
+        // A bare "%" must not act as a wildcard matching every company.
+        $percentOnly = $this->repository->findForList('%');
+        self::assertCount(1, $percentOnly);
+        self::assertSame('50% Kedvezmény Bolt', $percentOnly[0]->getCompanyName());
+
+        // The underscore must be matched literally, not as "any character".
+        $this->persistReview('A_B Kft.', 4);
+        $this->em->flush();
+        self::assertCount(1, $this->repository->findForList('a_b'));
+        self::assertCount(0, $this->repository->findForList('axb'));
+    }
+
     public function testFindForListReturnsNewestFirst(): void
     {
         $this->persistReview('A', 3);
