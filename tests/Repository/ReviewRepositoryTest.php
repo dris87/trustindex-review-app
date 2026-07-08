@@ -136,4 +136,39 @@ final class ReviewRepositoryTest extends KernelTestCase
         // simply get every review back rather than a brittle exact order.
         self::assertCount(2, $results);
     }
+
+    public function testGetRatingDistributionCountsEachStarLevel(): void
+    {
+        // Three reviews: one each of 1, 2 and 3 stars.
+        $this->persistReview('Futár', 1);
+        $this->persistReview('Futár', 2);
+        $this->persistReview('Futár', 3);
+        $this->em->flush();
+
+        $distribution = $this->repository->getRatingDistribution('Futár');
+
+        self::assertSame(3, $distribution->total);
+        self::assertSame(2.0, $distribution->average);
+        self::assertSame(0, $distribution->counts[5]);
+        self::assertSame(0, $distribution->counts[4]);
+        self::assertSame(1, $distribution->counts[3]);
+        self::assertSame(1, $distribution->counts[2]);
+        self::assertSame(1, $distribution->counts[1]);
+    }
+
+    public function testGetRatingDistributionPercentages(): void
+    {
+        // 3 five-star + 1 one-star  ->  75% at 5, 25% at 1.
+        $this->persistReview('Cég', 5);
+        $this->persistReview('Cég', 5);
+        $this->persistReview('Cég', 5);
+        $this->persistReview('Cég', 1);
+        $this->em->flush();
+
+        $distribution = $this->repository->getRatingDistribution('Cég');
+
+        self::assertSame(75, $distribution->percentageFor(5));
+        self::assertSame(25, $distribution->percentageFor(1));
+        self::assertSame(0, $distribution->percentageFor(3));
+    }
 }

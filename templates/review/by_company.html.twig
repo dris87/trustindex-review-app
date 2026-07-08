@@ -4,16 +4,7 @@
 {% block title %}{{ companyName }} – összes vélemény{% endblock %}
 
 {% block body %}
-    {# Compute the aggregate figures for the header straight from the review set. #}
-    {% set total = reviews|length %}
-    {% set sum = 0 %}
-    {% set distribution = {5: 0, 4: 0, 3: 0, 2: 0, 1: 0} %}
-    {% for review in reviews %}
-        {% set sum = sum + review.rating %}
-        {% set distribution = distribution|merge({(review.rating): distribution[review.rating] + 1}) %}
-    {% endfor %}
-    {% set average = total > 0 ? sum / total : 0 %}
-
+    {# average, total and distribution (5→1) are computed in the controller. #}
     <nav aria-label="breadcrumb">
         <ol class="breadcrumb">
             <li class="breadcrumb-item"><a href="{{ path('company_index') }}">Cégek statisztika</a></li>
@@ -26,22 +17,21 @@
             <div class="row align-items-center">
                 <div class="col-md-5">
                     <h1 class="h3 mb-1">{{ companyName }}</h1>
-                    <div class="rating-stars fs-4">{{ ui.average_stars(average) }}</div>
-                    <p class="text-muted mb-0">{{ total }} vélemény alapján</p>
+                    <div class="rating-stars fs-4">{{ ui.average_stars(distribution.average) }}</div>
+                    <p class="text-muted mb-0">{{ distribution.total }} vélemény alapján</p>
                 </div>
-                {# Bonus 2.6: rating distribution visualisation #}
+                {# Bonus 2.6: rating distribution visualisation (counts + percentages
+                   are pre-computed in the repository/DTO; the template only renders). #}
                 <div class="col-md-7">
-                    {% for star in [5, 4, 3, 2, 1] %}
-                        {% set count = distribution[star] %}
-                        {% set pct = total > 0 ? (count / total * 100)|round : 0 %}
+                    {% for star in 5..1 %}
                         <div class="d-flex align-items-center mb-1">
                             <span class="text-nowrap me-2" style="width: 3rem;">{{ star }} ★</span>
                             <div class="progress flex-grow-1 distribution-bar" role="progressbar"
                                  aria-label="{{ star }} csillagos vélemények aránya"
-                                 aria-valuenow="{{ pct }}" aria-valuemin="0" aria-valuemax="100">
-                                <div class="progress-bar bg-warning text-dark" style="width: {{ pct }}%;"></div>
+                                 aria-valuenow="{{ distribution.percentageFor(star) }}" aria-valuemin="0" aria-valuemax="100">
+                                <div class="progress-bar" style="width: {{ distribution.percentageFor(star) }}%;"></div>
                             </div>
-                            <span class="text-muted small ms-2" style="width: 2.5rem;">{{ count }}</span>
+                            <span class="text-muted small ms-2" style="width: 2.5rem;">{{ distribution.counts[star] }}</span>
                         </div>
                     {% endfor %}
                 </div>

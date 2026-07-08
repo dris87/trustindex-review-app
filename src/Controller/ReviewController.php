@@ -70,6 +70,7 @@ final class ReviewController extends AbstractController
         return $this->render('review/by_company.html.twig', [
             'companyName' => $companyName,
             'reviews' => $companyReviews,
+            'distribution' => $reviews->getRatingDistribution($companyName),
         ]);
     }
 }

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Repository;
 
 use App\Dto\CompanyStats;
+use App\Dto\RatingDistribution;
 use App\Entity\Review;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
@@ -52,6 +53,25 @@ class ReviewRepository extends ServiceEntityRepository
             ->orderBy('r.createdAt', 'DESC')
             ->getQuery()
             ->getResult();
+    }
+
+    /**
+     * Rating distribution for one company (how many reviews per star level),
+     * computed in the database with GROUP BY rating.
+     */
+    public function getRatingDistribution(string $companyName): RatingDistribution
+    {
+        /** @var array<array{rating: int|string, count: int|string}> $rows */
+        $rows = $this->createQueryBuilder('r')
+            ->select('r.rating AS rating')
+            ->addSelect('COUNT(r.id) AS count')
+            ->andWhere('r.companyName = :name')
+            ->setParameter('name', $companyName)
+            ->groupBy('r.rating')
+            ->getQuery()
+            ->getArrayResult();
+
+        return RatingDistribution::fromRows($rows);
     }
 
     /**
