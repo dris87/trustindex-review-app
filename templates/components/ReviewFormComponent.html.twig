@@ -34,11 +34,33 @@
             {% endif %}
         </div>
 
+        <div class="mb-3 form-check">
+            {{ form_widget(form.privacyConsent, {attr: {class: 'form-check-input' ~ (not form.privacyConsent.vars.valid ? ' is-invalid')}}) }}
+            {{ form_label(form.privacyConsent, null, {label_attr: {class: 'form-check-label'}}) }}
+            {% if not form.privacyConsent.vars.valid %}
+                <div class="invalid-feedback d-block">{{ form_errors(form.privacyConsent) }}</div>
+            {% endif %}
+        </div>
+
+        {# Honeypot — hidden from real users, catches bots. #}
+        {{ form_row(form.website) }}
+        {% if not form.website.vars.valid %}
+            <div class="invalid-feedback d-block">{{ form_errors(form.website) }}</div>
+        {% endif %}
+
         <div class="d-flex justify-content-end gap-2">
             <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Mégse</button>
-            <button type="submit" class="btn btn-brand fw-semibold" data-action="live#action:prevent" data-live-action-param="save">
+            {# During the save action the button is disabled (no double submit)
+               and shows a spinner. Live Components disable the button on submit;
+               data-loading swaps the label for the spinner state. #}
+            <button type="submit" class="btn btn-brand fw-semibold"
+                    data-action="live#action:prevent" data-live-action-param="save"
+                    data-loading="addClass(disabled)">
                 <span data-loading="hide">Vélemény beküldése</span>
-                <span data-loading="show" class="d-none">Küldés...</span>
+                <span data-loading="show" class="d-none align-items-center gap-2">
+                    <span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>
+                    Küldés...
+                </span>
             </button>
         </div>
     {{ form_end(form) }}

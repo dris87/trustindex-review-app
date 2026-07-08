@@ -62,6 +62,10 @@ final class ReviewFormComponent
     /**
      * Validate + persist. On success redirects to the detail page with a flash;
      * on failure the form re-renders in place with the validation errors.
+     *
+     * The honeypot field (`website`) is validated by the Blank constraint in the
+     * form: a bot that fills it makes the form invalid, so submitForm() rejects
+     * the submission (HTTP 422) before anything is persisted.
      */
     #[LiveAction]
     public function save(): Response

@@ -5,9 +5,7 @@ declare(strict_types=1);
 namespace App\Controller;
 
 use App\Entity\Review;
-use App\Form\ReviewType;
 use App\Repository\ReviewRepository;
-use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -15,6 +13,9 @@ use Symfony\Component\Routing\Attribute\Route;
 
 /**
  * Public-facing review pages: list (with search), submit, detail and per-company.
+ *
+ * @author Lamos András <lamos.andras@gmail.com>
+ * @copyright © 2026 Lamos András
  */
 final class ReviewController extends AbstractController
 {
@@ -29,25 +30,12 @@ final class ReviewController extends AbstractController
         ]);
     }
 
-    #[Route('/reviews/new', name: 'review_new', methods: ['GET', 'POST'])]
-    public function new(Request $request, EntityManagerInterface $em): Response
+    #[Route('/reviews/new', name: 'review_new', methods: ['GET'])]
+    public function new(): Response
     {
-        $review = new Review();
-        $form = $this->createForm(ReviewType::class, $review);
-        $form->handleRequest($request);
-
-        if ($form->isSubmitted() && $form->isValid()) {
-            $em->persist($review);
-            $em->flush();
-
-            $this->addFlash('success', 'Köszönjük a véleményed!');
-
-            return $this->redirectToRoute('review_show', ['id' => $review->getId()]);
-        }
-
-        return $this->render('review/new.html.twig', [
-            'form' => $form,
-        ]);
+        // The page hosts the ReviewFormComponent (a Live Component), which does
+        // its own validation and persistence in its save() action.
+        return $this->render('review/new.html.twig');
     }
 
     #[Route('/reviews/{id}', name: 'review_show', requirements: ['id' => '\d+'], methods: ['GET'])]

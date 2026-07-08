@@ -14,6 +14,9 @@ use Symfony\Component\Validator\Constraints as Assert;
  *
  * Validation constraints live on the entity (not on the form) so the same rules
  * apply no matter how a Review is created — web form, fixtures, or a future API.
+ *
+ * @author Lamos András <lamos.andras@gmail.com>
+ * @copyright © 2026 Lamos András
  */
 #[ORM\Entity(repositoryClass: ReviewRepository::class)]
 #[ORM\HasLifecycleCallbacks]

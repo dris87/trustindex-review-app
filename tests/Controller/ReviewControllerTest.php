@@ -9,12 +9,15 @@ use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\Tools\SchemaTool;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
+use Symfony\UX\LiveComponent\Test\InteractsWithLiveComponents;
 
 /**
- * Functional tests covering the public review pages and the (non-JS) submit flow.
+ * Functional tests covering the public review pages and the live-component submit flow.
  */
 final class ReviewControllerTest extends WebTestCase
 {
+    use InteractsWithLiveComponents;
+
     private KernelBrowser $client;
     private EntityManagerInterface $em;
 
@@ -86,40 +89,39 @@ final class ReviewControllerTest extends WebTestCase
 
     public function testSubmitValidReviewPersistsAndRedirects(): void
     {
-        $this->client->request('GET', '/reviews/new');
-        self::assertResponseIsSuccessful();
+        // The new-review form is a Live Component; drive it via its save action.
+        $component = $this->createLiveComponent('ReviewFormComponent')
+            ->submitForm([
+                'review' => [
+                    'companyName' => 'Charlie Bt.',
+                    'rating' => 5,
+                    'reviewText' => 'Nagyon elégedett vagyok a szolgáltatással.',
+                    'authorEmail' => 'ugyfel@example.com',
+                    'privacyConsent' => true,
+                    'website' => '',
+                ],
+            ])
+            ->call('save');
 
-        $this->client->submitForm('Vélemény beküldése', [
-            'review[companyName]' => 'Charlie Bt.',
-            'review[rating]' => 5,
-            'review[reviewText]' => 'Nagyon elégedett vagyok a szolgáltatással.',
-            'review[authorEmail]' => 'ugyfel@example.com',
-        ]);
-
-        self::assertResponseRedirects();
-        $this->client->followRedirect();
-        self::assertSelectorTextContains('body', 'Köszönjük a véleményed!');
-        self::assertSelectorTextContains('body', 'Charlie Bt.');
+        // save() returns a redirect to the new review's detail page.
+        self::assertTrue($component->response()->isRedirect());
 
         $saved = $this->em->getRepository(Review::class)->findOneBy(['companyName' => 'Charlie Bt.']);
         self::assertNotNull($saved);
         self::assertSame(5, $saved->getRating());
     }
 
-    public function testSubmitInvalidReviewShowsValidationErrors(): void
+    public function testNewPageRendersLiveComponentForm(): void
     {
-        $this->client->request('GET', '/reviews/new');
+        // /reviews/new hosts the live component; its real-time validation is
+        // covered by ReviewTypeTest (form + honeypot). Here we assert the page
+        // renders the component and its fields.
+        $crawler = $this->client->request('GET', '/reviews/new');
 
-        $this->client->submitForm('Vélemény beküldése', [
-            'review[companyName]' => '',
-            'review[reviewText]' => '',
-            'review[authorEmail]' => 'not-an-email',
-        ]);
-
-        // Invalid submit re-renders the form with HTTP 422 (Symfony's status for
-        // an unprocessable form), does not redirect, and shows the error messages.
-        self::assertResponseStatusCodeSame(422);
-        self::assertSelectorExists('.invalid-feedback, ul li, .form-error-message');
-        self::assertSelectorTextContains('body', 'Kérjük, add meg a cég nevét.');
+        self::assertResponseIsSuccessful();
+        self::assertSelectorExists('[data-controller~="live"]');
+        self::assertGreaterThan(0, $crawler->filter('input[name="review[companyName]"]')->count());
+        // The honeypot field is present but hidden from real users.
+        self::assertGreaterThan(0, $crawler->filter('input[name="review[website]"]')->count());
     }
 }
